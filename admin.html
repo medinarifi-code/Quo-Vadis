@@ -331,6 +331,7 @@ section { padding: clamp(68px, 10vw, 120px) 0; }
     .danger-zone p { font-size: .88rem; color: var(--muted); margin: 0 0 .9rem; }
     .act.danger { background: transparent; border-color: var(--err); color: var(--err); padding: .6rem 1rem; }
     .act.danger:hover { background: var(--err); color: #fff; }
+    .pdf-row { display: flex; justify-content: flex-end; margin: .2rem 0 -.4rem; }
     .act.mail { background: #8a5a2b; border-color: #8a5a2b; color: #fff; }
     .act.copy { background: var(--beige); border-color: var(--beige); color: var(--black); }
     .sheet-bg { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.65); display: flex; align-items: flex-end; justify-content: center; padding: 16px; }
@@ -635,7 +636,8 @@ async function start() {
 
     const byDay = {};
     list.forEach((r) => (byDay[r.date] ||= []).push(r));
-    $("list").innerHTML = Object.entries(byDay).map(([date, items]) => {
+    const pdfToday = filter === "heute" ? `<div class="pdf-row"><button type="button" class="act pdf" data-pdf="heute">⬇ PDF für heute herunterladen</button></div>` : "";
+    $("list").innerHTML = pdfToday + Object.entries(byDay).map(([date, items]) => {
       const label = new Date(date + "T12:00:00").toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
       const guests = items.filter((r) => r.status !== "abgelehnt").reduce((s, r) => s + (r.guests || 0), 0);
       return `<h2 class="day">${date === today ? "Heute – " : ""}${label}<small>${items.length} Res. · ${guests} Gäste</small></h2>` +
@@ -760,8 +762,10 @@ async function start() {
     return pdfReady;
   }
   async function downloadPdf(key, btn) {
-    const grp = GROUPS.find((x) => x.key === key);
-    const items = confirmedGroup(key);
+    const isToday = key === "heute";
+    const todayIso = isoDate(new Date());
+    const grp = isToday ? { label: "Heute" } : GROUPS.find((x) => x.key === key);
+    const items = isToday ? all.filter((r) => r.date === todayIso && r.status !== "abgelehnt") : confirmedGroup(key);
     const old = btn.textContent;
     btn.disabled = true; btn.textContent = "PDF wird erstellt …";
     try {
@@ -771,14 +775,14 @@ async function start() {
       const now = new Date();
       const guests = items.reduce((sum, r) => sum + (Number(r.guests) || 0), 0);
       doc.setFont("helvetica", "bold"); doc.setFontSize(16);
-      doc.text("Quo Vadis – Bestätigte Reservierungen", 14, 18);
+      doc.text(isToday ? "Quo Vadis – Reservierungen heute" : "Quo Vadis – Bestätigte Reservierungen", 14, 18);
       doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(110);
-      doc.text(`${grp.label}  ·  ab ${now.toLocaleDateString("de-DE")}  ·  ${items.length} ${items.length === 1 ? "Reservierung" : "Reservierungen"}, ${guests} Gäste`, 14, 25);
+      doc.text(`${isToday ? now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : grp.label + "  ·  ab " + now.toLocaleDateString("de-DE")}  ·  ${items.length} ${items.length === 1 ? "Reservierung" : "Reservierungen"}, ${guests} Gäste`, 14, 25);
       doc.autoTable({
         startY: 31,
-        head: [["Datum", "Uhrzeit", "Name", "Pers.", "Telefon", "Sonstiges"]],
+        head: [[isToday ? "Status" : "Datum", "Uhrzeit", "Name", "Pers.", "Telefon", "Sonstiges"]],
         body: items.map((r) => [
-          (() => { const d = new Date(r.date + "T12:00:00"); return d.toLocaleDateString("de-DE", { weekday: "short" }).replace(/\.?,?$/, "") + " " + d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }); })(),
+          isToday ? (r.status === "bestaetigt" ? "Bestätigt" : "Neu") : (() => { const d = new Date(r.date + "T12:00:00"); return d.toLocaleDateString("de-DE", { weekday: "short" }).replace(/\.?,?$/, "") + " " + d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }); })(),
           r.time, r.name, String(r.guests), r.phone, [r.notes, r.staffNote].filter(Boolean).join(" · ")
         ]),
         theme: "plain",
