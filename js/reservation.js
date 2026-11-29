@@ -1,4 +1,4 @@
-import { COLLECTION, firebaseConfig, reservationHours, maxGuestsOnline, maxDaysAhead, isConfigured } from "./firebase-config.js";
+import { NTFY_TOPIC, RESTAURANT_NAME, COLLECTION, firebaseConfig, reservationHours, maxGuestsOnline, maxDaysAhead, isConfigured } from "./firebase-config.js";
 
 const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
 const form = document.getElementById("reservation-form");
@@ -162,6 +162,7 @@ form.addEventListener("submit", async (e) => {
   try {
     const { db, fs } = await getDb();
     await fs.addDoc(fs.collection(db, COLLECTION), { ...reservation, createdAt: fs.serverTimestamp() });
+    notifyRestaurant(reservation);
     const dateLabel = new Date(reservation.date + "T12:00:00").toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     card.innerHTML = `
@@ -204,4 +205,27 @@ function burst(host) {
   host.style.position = "relative";
   host.appendChild(layer);
   setTimeout(() => layer.remove(), 2200);
+}
+
+// ---------- Push-Benachrichtigung ans Restaurant (ntfy) ----------
+// Bewusst ohne Namen, Telefon, E-Mail oder Notizen – nur Personen, Datum, Uhrzeit.
+function notifyRestaurant(r) {
+  if (!NTFY_TOPIC) return;
+  try {
+    const d = new Date(r.date + "T12:00:00");
+    const day = d.toLocaleDateString("de-DE", { weekday: "short" }).replace(/\.$/, "");
+    const date = d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
+    fetch("https://ntfy.sh/", {
+      method: "POST",
+      body: JSON.stringify({
+        topic: NTFY_TOPIC,
+        title: `Neue Reservierung – ${RESTAURANT_NAME}`,
+        message: `${r.guests} ${r.guests > 1 ? "Personen" : "Person"} · ${day}, ${date} · ${r.time} Uhr`,
+        tags: ["fork_and_knife"],
+        priority: 4,
+        click: new URL("admin.html", location.href).href
+      }),
+      keepalive: true
+    }).catch(() => {});
+  } catch (_) { /* Benachrichtigung darf die Reservierung nie stören */ }
 }

@@ -30,6 +30,11 @@ export const reservationHours = {
 // Eigene Sammlung in Firestore, getrennt von Le Candele
 export const COLLECTION = "reservations_quovadis";
 
+// Push-Benachrichtigung aufs Handy bei neuer Reservierung (App „ntfy“).
+// Diesen Kanal in der ntfy-App abonnieren. Leer lassen = keine Benachrichtigung.
+export const NTFY_TOPIC = "quovadis-res-0131359d5c6e18c3";
+export const RESTAURANT_NAME = "Quo Vadis";
+
 export const maxGuestsOnline = 15;   // größere Gruppen bitte telefonisch
 export const maxDaysAhead = 90;      // wie weit im Voraus online reserviert werden kann
 
