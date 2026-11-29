@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Reservierungen – Quo Vadis</title>
+  <meta name="theme-color" content="#0d0a0a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffb347' d='M16 2c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z'/%3E%3Crect x='12' y='15' width='8' height='15' rx='1' fill='%23f3e7d3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+/* Quo Vadis – Ristorante & Pizzeria, Würzburg
+   Modern: tiefes Rot, Schwarz, beige Akzente */
+:root {
+  --black: #0d0a0a;
+  --bg: #120c0c;          /* Grundfläche, fast schwarz mit Rotstich */
+  --bg-alt: #1c0f10;      /* Abschnitte */
+  --wine-deep: #2a0d10;   /* tiefes Bordeaux */
+  --wine: #7d1a22;        /* Rot */
+  --red: #a8242d;         /* Akzent-Rot (Buttons) */
+  --red-hover: #c22f39;
+  --beige: #e6d3b3;       /* Akzent Beige */
+  --beige-soft: #c9b48f;
+  --ink: #f2e9dc;         /* Haupttext hell */
+  --muted: #a8968a;
+  --line: rgba(230, 211, 179, .14);
+  --card: rgba(255, 255, 255, .035);
+  --ok: #4f9d63;
+  --warn: #d79a3c;
+  --err: #e0606a;
+  --radius: 16px;
+  --shadow: 0 20px 50px rgba(0, 0, 0, .45);
+  --serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16.5px;
+  line-height: 1.65;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+a { color: var(--beige); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.12; margin: 0 0 .5em; letter-spacing: -.01em; }
+h2 { font-size: clamp(2rem, 5vw, 3rem); }
+h3 { font-size: 1.35rem; }
+.container { width: min(1140px, 100% - 32px); margin-inline: auto; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: .6rem;
+  font-size: .74rem; letter-spacing: .28em; text-transform: uppercase;
+  color: var(--beige-soft); font-weight: 600; margin-bottom: .9rem;
+}
+.eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--red); }
+.center .eyebrow::after { content: ""; width: 28px; height: 1px; background: var(--red); }
+.lead { font-size: 1.08rem; color: var(--muted); max-width: 62ch; }
+.center { text-align: center; }
+.center .lead { margin-inline: auto; }
+
+/* ---------- Header ---------- */
+.site-header { position: fixed; inset: 0 0 auto 0; z-index: 50; transition: background .3s, backdrop-filter .3s, border-color .3s; border-bottom: 1px solid transparent; }
+.site-header.scrolled { background: rgba(13, 10, 10, .82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-color: var(--line); }
+.nav { display: flex; align-items: center; justify-content: space-between; height: 70px; }
+.brand { display: flex; align-items: center; gap: .55rem; color: var(--ink); text-decoration: none; }
+.brand svg { width: 24px; height: 24px; }
+.brand span { font-family: var(--serif); font-size: 1.45rem; font-weight: 600; letter-spacing: .01em; }
+.nav-links { display: flex; gap: 1.8rem; list-style: none; margin: 0; padding: 0; align-items: center; }
+.nav-links a { color: var(--ink); opacity: .85; text-decoration: none; font-size: .92rem; }
+.nav-links a:hover { opacity: 1; color: var(--beige); }
+.nav-links a.btn { opacity: 1; }
+.nav-toggle { display: none; background: none; border: 0; color: var(--ink); padding: 8px; cursor: pointer; }
+.nav-toggle svg { width: 28px; height: 28px; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  padding: .9rem 1.7rem; border-radius: 999px; border: 1px solid transparent;
+  font: 600 .95rem var(--sans); letter-spacing: .02em; text-decoration: none;
+  cursor: pointer; transition: transform .15s, background .2s, color .2s, border-color .2s;
+}
+.btn:active { transform: translateY(1px); }
+.btn-gold, .btn-red { background: var(--red); color: #fff; }
+.btn-gold:hover, .btn-red:hover { background: var(--red-hover); }
+.btn-ghost { border-color: rgba(230, 211, 179, .45); color: var(--beige); }
+.btn-ghost:hover { background: rgba(230, 211, 179, .08); border-color: var(--beige); }
+.btn-dark { background: var(--red); color: #fff; }
+.btn-dark:hover { background: var(--red-hover); }
+.btn[disabled] { opacity: .6; cursor: progress; }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; min-height: 100svh; display: grid; place-items: center;
+  text-align: center; overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 78%, rgba(255, 150, 70, .22), transparent 70%),
+    radial-gradient(ellipse 70% 60% at 15% 10%, rgba(168, 36, 45, .45), transparent 60%),
+    radial-gradient(ellipse 60% 60% at 90% 30%, rgba(125, 26, 34, .35), transparent 60%),
+    linear-gradient(180deg, #0b0707 0%, #1f0a0d 55%, #0d0a0a 100%);
+}
+.hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 120px; background: linear-gradient(transparent, var(--bg)); z-index: 1; }
+.hero.has-photo { background: linear-gradient(rgba(13,10,10,.55), rgba(13,10,10,.85)), var(--hero-img) center/cover; }
+.hero-inner { position: relative; z-index: 2; padding: 120px 16px 150px; }
+.hero h1 { font-size: clamp(3.2rem, 12vw, 7rem); margin-bottom: .05em; color: #fff; }
+.hero .sub { font-family: var(--serif); font-style: italic; font-size: clamp(1.2rem, 3.2vw, 1.7rem); color: var(--beige); margin: 0 0 1rem; }
+.hero p.tag { max-width: 540px; margin: 0 auto 2.2rem; color: #cbb9a8; }
+.hero-actions { display: flex; gap: .9rem; justify-content: center; flex-wrap: wrap; }
+.candles { position: absolute; inset: auto 0 0 0; display: flex; justify-content: center; align-items: flex-end; gap: clamp(18px, 6vw, 60px); z-index: 2; pointer-events: none; }
+.candle { position: relative; width: 20px; background: linear-gradient(90deg, #cdb894, #efe0c4 50%, #b9a37d); border-radius: 4px 4px 0 0; }
+.candle::before {
+  content: ""; position: absolute; left: 50%; top: -28px; width: 13px; height: 24px; transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 70%, #fff6c9 0%, #ffcf59 40%, #ff7a1d 70%, transparent 72%);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  filter: drop-shadow(0 0 10px #ff9a3c) drop-shadow(0 0 28px rgba(255, 120, 50, .55));
+  animation: flicker 2.4s infinite ease-in-out;
+}
+.candle:nth-child(2)::before { animation-delay: .4s; }
+.candle:nth-child(3)::before { animation-delay: .9s; }
+.candle:nth-child(4)::before { animation-delay: 1.3s; }
+.candle:nth-child(5)::before { animation-delay: .2s; }
+@keyframes flicker {
+  0%, 100% { transform: translateX(-50%) scale(1) rotate(-1deg); opacity: 1; }
+  30% { transform: translateX(-52%) scale(1.06, .94) rotate(2deg); opacity: .9; }
+  60% { transform: translateX(-48%) scale(.95, 1.05) rotate(-2deg); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .candle::before { animation: none; } html { scroll-behavior: auto; } }
+
+/* ---------- Sections ---------- */
+section { padding: clamp(68px, 10vw, 120px) 0; }
+.section-alt { background: var(--bg-alt); }
+.section-dark { background: linear-gradient(180deg, var(--wine-deep), #170a0b); }
+.section-dark .lead { color: #c4a99a; }
+
+.about-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+.about-visual {
+  aspect-ratio: 4 / 5; border-radius: var(--radius); box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255, 160, 80, .45), transparent 40%),
+    linear-gradient(160deg, #3a0f14, #0d0a0a);
+  display: grid; place-items: center; overflow: hidden;
+}
+.about-visual img { width: 100%; height: 100%; object-fit: cover; }
+.about-visual svg { width: 44%; }
+.about-grid p strong { color: var(--beige); }
+.facts { display: flex; gap: 2.4rem; margin-top: 1.8rem; flex-wrap: wrap; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+.facts div strong { display: block; font-family: var(--serif); font-size: 1.9rem; color: var(--beige); line-height: 1.1; }
+.facts div span { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .14em; }
+
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 2.8rem; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 30px 22px; text-align: center; transition: border-color .2s, transform .2s, background .2s;
+}
+.card:hover { border-color: rgba(168, 36, 45, .7); background: rgba(168, 36, 45, .08); transform: translateY(-3px); }
+.card .icon { width: 46px; height: 46px; margin: 0 auto 16px; color: var(--beige); }
+.card h3 { margin-bottom: .35rem; }
+.card p { margin: 0; color: var(--muted); font-size: .95rem; }
+.card .price { display: inline-block; margin-top: .8rem; font-weight: 700; color: #fff; background: var(--red); border-radius: 999px; padding: .15rem .8rem; font-size: .88rem; }
+
+/* ---------- Menu ---------- */
+.menu-tabs { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; margin: 2.2rem 0 2.4rem; }
+.menu-tabs button {
+  background: transparent; border: 1px solid rgba(230, 211, 179, .25); color: var(--ink); border-radius: 999px;
+  padding: .5rem 1.15rem; font: 500 .9rem var(--sans); cursor: pointer;
+}
+.menu-tabs button:hover { border-color: var(--beige); }
+.menu-tabs button[aria-selected="true"] { background: var(--beige); border-color: var(--beige); color: var(--black); }
+.menu-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 56px; max-width: 980px; margin: 0 auto; }
+.menu-panel[hidden] { display: none; }
+.dish { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.dish h4 { margin: 0; font-family: var(--serif); font-size: 1.25rem; font-weight: 600; color: #fff; }
+.dish .p { font-weight: 600; color: var(--beige); white-space: nowrap; }
+.dish p { grid-column: 1 / -1; margin: 0; font-size: .92rem; color: #b39c8c; }
+.menu-note { text-align: center; color: #a08878; font-size: .88rem; margin-top: 2.2rem; }
+.menu-note strong { color: var(--beige); }
+
+/* ---------- Reservation ---------- */
+.reserve-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(32px, 6vw, 72px); align-items: start; }
+.info-list { list-style: none; padding: 0; margin: 1.6rem 0 0; display: grid; gap: 1.1rem; }
+.info-list li { display: flex; gap: .9rem; align-items: flex-start; }
+.info-list svg { flex: 0 0 22px; width: 22px; height: 22px; color: var(--red-hover); margin-top: 3px; }
+.form-card {
+  background: linear-gradient(180deg, rgba(42, 13, 16, .9), rgba(18, 12, 12, .95));
+  border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow);
+  padding: clamp(22px, 4vw, 40px); position: relative; overflow: hidden;
+}
+.form-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--red), var(--beige), var(--red)); }
+.form-card h3 { margin-bottom: 1.2rem; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 16px; }
+.field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--beige-soft); }
+.field input, .field select, .field textarea {
+  width: 100%; font: inherit; font-size: 1rem; color: var(--ink);
+  background: rgba(0, 0, 0, .35); border: 1px solid rgba(230, 211, 179, .18);
+  border-radius: 12px; padding: .8rem .9rem; min-height: 50px;
+  color-scheme: dark;
+}
+.field select option { background: #1c0f10; color: var(--ink); }
+.field input::placeholder, .field textarea::placeholder { color: #7f6d62; }
+.field textarea { min-height: 76px; resize: vertical; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--beige); box-shadow: 0 0 0 3px rgba(230, 211, 179, .15); }
+.field .err { color: var(--err); font-size: .8rem; }
+.field .err:empty { display: none; }
+.field.invalid input, .field.invalid select, .field.invalid .stepper { border-color: var(--err); }
+
+/* Personen-Stepper */
+.stepper { display: flex; align-items: stretch; border: 1px solid rgba(230, 211, 179, .18); border-radius: 12px; background: rgba(0, 0, 0, .35); overflow: hidden; min-height: 50px; }
+.stepper button { flex: 0 0 52px; background: transparent; border: 0; color: var(--beige); font-size: 1.4rem; cursor: pointer; transition: background .15s; }
+.stepper button:hover { background: rgba(168, 36, 45, .35); }
+.stepper input { border: 0 !important; background: transparent !important; text-align: center; font-weight: 600; font-size: 1.1rem; min-height: 0; border-radius: 0; box-shadow: none !important; -moz-appearance: textfield; appearance: textfield; }
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper:focus-within { border-color: var(--beige); box-shadow: 0 0 0 3px rgba(230, 211, 179, .15); }
+
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.form-actions { margin-top: 1.4rem; }
+.form-actions .btn { width: 100%; padding: 1rem; font-size: 1rem; }
+.privacy-note { font-size: .8rem; color: var(--muted); margin: .9rem 0 0; text-align: center; }
+.form-msg { border-radius: 12px; padding: .9rem 1rem; margin-top: 1rem; font-size: .93rem; }
+.form-msg.error { background: rgba(224, 96, 106, .12); border: 1px solid rgba(224, 96, 106, .35); color: #f3b6bb; }
+.form-msg.error a { color: #fff; }
+.success { text-align: center; padding: 2rem 0; }
+.success svg { width: 64px; height: 64px; color: var(--beige); margin: 0 auto 1rem; }
+.success strong { color: var(--beige); }
+
+/* ---------- Visit ---------- */
+.visit-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 36px; align-items: stretch; }
+.hours { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+.hours td { padding: .6rem 0; border-bottom: 1px solid var(--line); }
+.hours td:last-child { text-align: right; font-weight: 600; color: var(--beige); }
+.map { border: 1px solid var(--line); width: 100%; height: 100%; min-height: 340px; border-radius: var(--radius); filter: grayscale(.6) invert(.9) hue-rotate(180deg) contrast(.9); }
+
+/* ---------- Footer ---------- */
+.site-footer { background: var(--black); color: var(--muted); padding: 52px 0 32px; font-size: .9rem; border-top: 1px solid var(--line); }
+.footer-grid { display: flex; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
+.site-footer a { color: var(--ink); text-decoration: none; }
+.site-footer a:hover { color: var(--beige); }
+.footer-links { display: flex; gap: 1.4rem; flex-wrap: wrap; }
+.copy { margin-top: 2rem; font-size: .8rem; color: #6f5f56; }
+
+/* ---------- Legal pages ---------- */
+.legal { padding: 120px 0 80px; }
+.legal .container { max-width: 760px; }
+.legal h1 { font-size: 2.6rem; }
+.legal h2 { font-size: 1.5rem; margin-top: 2rem; color: var(--beige); }
+.placeholder { background: rgba(215, 154, 60, .25); color: #fff; padding: 0 4px; border-radius: 3px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .cards { grid-template-columns: 1fr 1fr; }
+  .about-grid, .reserve-grid, .visit-grid { grid-template-columns: 1fr; }
+  .about-visual { aspect-ratio: 16 / 10; }
+  .menu-panel { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; }
+  .nav-links {
+    position: absolute; top: 70px; left: 0; right: 0; flex-direction: column; gap: 0;
+    background: rgba(13, 10, 10, .97); padding: .5rem 0 1.2rem; display: none; border-bottom: 1px solid var(--line);
+  }
+  .nav-links.open { display: flex; }
+  .nav-links li { width: 100%; text-align: center; }
+  .nav-links a { display: block; padding: .85rem 1rem; font-size: 1.05rem; }
+  .nav-links a.btn { display: inline-flex; margin-top: .5rem; }
+  .site-header.menu-open { background: rgba(13, 10, 10, .97); }
+}
+@media (max-width: 560px) {
+  .cards { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr 1fr; }
+  .form-grid .field.half-m { grid-column: 1 / -1; }
+  .facts { gap: 1.4rem; }
+}
+
+</style>
+  <style>
+    body { background: var(--bg); }
+    .admin-bar { background: var(--black); color: var(--ink); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+    .admin-bar .nav { height: 60px; gap: 1rem; }
+    .admin-bar .who { font-size: .85rem; color: var(--muted); display: flex; gap: .8rem; align-items: center; min-width: 0; }
+    .admin-bar .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .admin-bar button { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 999px; padding: .35rem .9rem; cursor: pointer; font: inherit; font-size: .85rem; }
+    main.admin { padding: 28px 0 60px; }
+    .login { max-width: 420px; margin: 8vh auto 0; }
+    .login h1 { font-size: 2.2rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; }
+    .filters { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .filters button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: .45rem 1rem; cursor: pointer; font: 700 .88rem var(--sans); }
+    .filters button[aria-pressed="true"] { background: var(--beige); color: var(--black); border-color: var(--beige); }
+    .filters .count { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: var(--red); color: #fff; font-size: .75rem; }
+    .stats { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .9rem; color: var(--muted); }
+    .day { margin: 1.6rem 0 .6rem; font-family: var(--serif); font-size: 1.5rem; color: var(--ink); display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+    .day small { font-family: var(--sans); font-size: .85rem; color: var(--muted); }
+    .res { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--beige-soft); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; display: grid; grid-template-columns: 70px 1fr auto; gap: 6px 16px; align-items: start; }
+    .res.st-bestaetigt { border-left-color: var(--ok); }
+    .res.st-abgelehnt { border-left-color: var(--err); opacity: .65; }
+    .res.st-neu { border-left-color: var(--red); background: rgba(168,36,45,.10); }
+    .res .time { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; line-height: 1; }
+    .res .guests { font-size: .82rem; color: var(--muted); margin-top: 4px; }
+    .res .name { font-weight: 700; font-size: 1.05rem; }
+    .res .contact { font-size: .92rem; display: flex; gap: .9rem; flex-wrap: wrap; }
+    .res .contact a { text-decoration: none; }
+    .res .notes { font-size: .9rem; color: var(--ink); background: rgba(0,0,0,.3); border-radius: 8px; padding: 6px 10px; margin-top: 6px; white-space: pre-wrap; word-break: break-word; }
+    .res .meta { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+    .res .actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+    .badge { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+    .badge.neu { background: var(--red); color: #fff; }
+    .badge.bestaetigt { background: rgba(79,157,99,.2); color: #8fd3a0; }
+    .badge.abgelehnt { background: rgba(224,96,106,.18); color: #f3b6bb; }
+    .act { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 8px; padding: .4rem .7rem; font: 700 .82rem var(--sans); cursor: pointer; white-space: nowrap; }
+    .act.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .act.no { color: var(--err); }
+    .act.del { color: var(--muted); border-style: dashed; }
+    .notify { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: .85rem; color: var(--muted); }
+    .notify .act { text-decoration: none; display: inline-flex; align-items: center; }
+    .act.sms { background: #2f6fb3; border-color: #2f6fb3; color: #fff; }
+    .group { margin-bottom: 2.2rem; }
+    .group-head { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-bottom: .8rem; }
+    .group-head .day { margin: .6rem 0; }
+    .act.pdf { background: var(--beige); border-color: var(--beige); color: var(--black); padding: .5rem .9rem; }
+    .danger-zone { margin-top: 3rem; padding: 18px; border: 1px dashed rgba(224,96,106,.5); border-radius: 14px; background: rgba(224,96,106,.06); }
+    .danger-zone h3 { font-size: 1.15rem; margin-bottom: .3rem; color: #f3b6bb; }
+    .danger-zone p { font-size: .88rem; color: var(--muted); margin: 0 0 .9rem; }
+    .act.danger { background: transparent; border-color: var(--err); color: var(--err); padding: .6rem 1rem; }
+    .act.danger:hover { background: var(--err); color: #fff; }
+    .act.mail { background: #8a5a2b; border-color: #8a5a2b; color: #fff; }
+    .act.copy { background: var(--beige); border-color: var(--beige); color: var(--black); }
+    .sheet-bg { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.65); display: flex; align-items: flex-end; justify-content: center; padding: 16px; }
+    .sheet { width: min(520px, 100%); background: #1c0f10; border: 1px solid var(--line); border-radius: 20px; padding: 22px 20px 18px; box-shadow: var(--shadow); max-height: 90vh; overflow: auto; }
+    .sheet h2 { font-size: 1.6rem; margin-bottom: .2rem; }
+    .sheet-sub { color: var(--muted); margin: 0 0 .8rem; font-size: .92rem; }
+    .sheet-msg { white-space: pre-wrap; background: rgba(0,0,0,.35); border-radius: 12px; padding: 12px; font-size: .9rem; margin-bottom: 14px; }
+    .sheet-btns { display: grid; gap: 10px; }
+    .sheet-btns .act { font-size: 1rem; padding: .9rem; text-align: center; justify-content: center; display: flex; border-radius: 12px; text-decoration: none; }
+    .sheet-close { width: 100%; margin-top: 10px; padding: .8rem; font-size: .95rem; }
+    @media (min-width: 700px) { .sheet-bg { align-items: center; } }
+    .staff-note { width: 100%; font: inherit; color: var(--ink); font-size: .85rem; border: 1px dashed var(--line); border-radius: 8px; padding: 4px 8px; margin-top: 6px; background: transparent; }
+    .empty { text-align: center; color: var(--muted); padding: 3rem 1rem; background: var(--card); border-radius: 12px; border: 1px dashed var(--line); }
+    .notice { background: rgba(215,154,60,.15); border: 1px solid rgba(215,154,60,.4); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; font-size: .95rem; }
+    .sound { font-size: .85rem; color: var(--muted); display: flex; gap: .4rem; align-items: center; }
+    @media (max-width: 640px) {
+      .res { grid-template-columns: 58px 1fr; }
+      .res .actions { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
+      .res .actions .act { flex: 1 1 auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="admin-bar">
+    <div class="container nav">
+      <a class="brand" href="index.html"><span>Quo Vadis</span></a>
+      <div class="who" id="who" hidden><span id="who-email"></span><button id="logout">Abmelden</button></div>
+    </div>
+  </header>
+
+  <main class="admin container">
+    <div id="config-notice" class="notice" hidden>
+      <strong>Noch nicht eingerichtet:</strong> Bitte tragen Sie die Firebase-Daten in <code>js/firebase-config.js</code> ein (siehe README.md).
+    </div>
+
+    <!-- Login -->
+    <section class="login" id="login-view" hidden style="padding:0">
+      <div class="form-card">
+        <h1>Reservierungen</h1>
+        <p style="color:var(--muted);margin-top:0">Bitte melden Sie sich an.</p>
+        <form id="login-form">
+          <div class="field" style="margin-bottom:14px">
+            <label for="l-email">E-Mail</label>
+            <input id="l-email" type="email" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="l-pass">Passwort</label>
+            <input id="l-pass" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="form-actions"><button class="btn btn-dark" type="submit" id="l-submit">Anmelden</button></div>
+          <div class="form-msg error" id="l-error" hidden role="alert"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Liste -->
+    <section id="list-view" hidden style="padding:0">
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Filter">
+          <button data-f="neu" aria-pressed="false">Neu <span class="count" id="c-neu">0</span></button>
+          <button data-f="heute" aria-pressed="true">Heute</button>
+          <button data-f="bestaetigt" aria-pressed="false">Bestätigt</button>
+          <button data-f="kommend" aria-pressed="false">Kommende</button>
+          <button data-f="vergangen" aria-pressed="false">Vergangene</button>
+          <button data-f="alle" aria-pressed="false">Alle</button>
+        </div>
+        <label class="sound"><input type="checkbox" id="sound" checked> Ton bei neuer Reservierung</label>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div id="list"></div>
+
+      <div class="danger-zone">
+        <h3>Alle Reservierungen löschen</h3>
+        <p>Löscht <strong>sämtliche</strong> Reservierungen aus der Datenbank – neue, bestätigte, abgesagte, vergangene und zukünftige. Das kann nicht rückgängig gemacht werden.</p>
+        <button type="button" class="act danger" id="delete-all">🗑 Alle Reservierungen löschen</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="sheet-bg" id="sheet" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <h2 id="sheet-title">Gast benachrichtigen</h2>
+      <p class="sheet-sub" id="sheet-sub"></p>
+      <div class="sheet-msg" id="sheet-msg"></div>
+      <div class="sheet-btns" id="sheet-btns"></div>
+      <button type="button" class="act sheet-close" id="sheet-close">Schließen</button>
+    </div>
+  </div>
+
+  <script type="module">
+// ============================================================
+//  Firebase-Konfiguration
+//  Diese Werte finden Sie in der Firebase-Konsole unter
+//  Projekteinstellungen → Allgemein → "Meine Apps" → Web-App.
+//  (Diese Angaben sind öffentlich und kein Geheimnis – der Schutz
+//   der Daten erfolgt über die Regeln in firestore.rules.)
+//  Anleitung: siehe README.md
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyAKBJPbwBcaj1LjDe6eZpLhGaEg1RSTbS8",
+  authDomain: "le-candele.firebaseapp.com",
+  projectId: "le-candele",
+  storageBucket: "le-candele.firebasestorage.app",
+  messagingSenderId: "522535320057",
+  appId: "1:522535320057:web:5d6801d4c0099808cee528"
+};
+
+// Öffnungszeiten für die Uhrzeit-Auswahl im Reservierungsformular
+// (Index 0 = Sonntag … 6 = Samstag). null = Ruhetag.
+const reservationHours = {
+  0: ["11:30", "22:00"],
+  1: ["11:30", "22:00"],
+  2: ["11:30", "22:00"],
+  3: ["11:30", "22:00"],
+  4: ["11:30", "22:00"],
+  5: ["11:30", "22:00"],
+  6: ["11:30", "22:00"]
+};
+
+const maxGuestsOnline = 20;   // größere Gruppen bitte telefonisch
+const maxDaysAhead = 90;      // wie weit im Voraus online reserviert werden kann
+
+const isConfigured = !firebaseConfig.apiKey.includes("HIER_EINTRAGEN");
+const COLLECTION = "reservations_quovadis";
+
+
+const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+const HISTORY_DAYS = 60; // wie weit zurück vergangene Reservierungen geladen werden
+
+const $ = (id) => document.getElementById(id);
+const pad = (n) => String(n).padStart(2, "0");
+const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const STATUS_LABEL = { neu: "Neu", bestaetigt: "Bestätigt", abgelehnt: "Abgelehnt" };
+
+if (!isConfigured) {
+  $("config-notice").hidden = false;
+  $("login-view").hidden = false;
+  $("login-form").querySelector("button").disabled = true;
+} else {
+  start().catch((err) => {
+    console.error(err);
+    showLoginError(`Die Admin-Seite konnte nicht geladen werden (${esc(err.code || err.message)}). Bitte Seite neu laden.`);
+  });
+}
+
+function showLoginError(html) {
+  $("login-view").hidden = false;
+  $("l-error").innerHTML = html;
+  $("l-error").hidden = false;
+}
+
+const AUTH_ERRORS = {
+  "auth/invalid-credential": "E-Mail oder Passwort ist falsch. Bitte genau so eingeben wie in Firebase unter Authentication → Nutzer angelegt.",
+  "auth/wrong-password": "Das Passwort ist falsch.",
+  "auth/user-not-found": "Diese E-Mail ist nicht als Nutzer angelegt (Firebase → Authentication → Nutzer).",
+  "auth/invalid-email": "Die E-Mail-Adresse ist ungültig.",
+  "auth/missing-password": "Bitte ein Passwort eingeben.",
+  "auth/operation-not-allowed": "In Firebase ist die Anmeldung per E-Mail/Passwort noch nicht aktiviert (Authentication → Anmeldemethode → E-Mail/Passwort aktivieren).",
+  "auth/configuration-not-found": "Firebase Authentication ist noch nicht gestartet (Authentication → „Jetzt starten“, dann E-Mail/Passwort aktivieren).",
+  "auth/unauthorized-domain": "Diese Adresse ist in Firebase nicht freigegeben (Authentication → Einstellungen → Autorisierte Domains).",
+  "auth/too-many-requests": "Zu viele Versuche. Bitte ein paar Minuten warten.",
+  "auth/network-request-failed": "Keine Verbindung zu Firebase. Bitte Internet prüfen."
+};
+
+async function start() {
+  const { initializeApp } = await import(SDK + "firebase-app.js");
+  const auth = await import(SDK + "firebase-auth.js");
+  const fs = await import(SDK + "firebase-firestore.js");
+  const app = initializeApp(firebaseConfig);
+  const a = auth.getAuth(app);
+  const db = fs.getFirestore(app);
+
+  let unsubscribe = null;
+  let all = [];
+  let filter = "heute";
+  let initialLoad = true;
+  const baseTitle = document.title;
+
+  // ---------- Login ----------
+  $("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("l-error").hidden = true;
+    $("l-submit").disabled = true;
+    try {
+      await auth.signInWithEmailAndPassword(a, $("l-email").value.trim(), $("l-pass").value);
+    } catch (err) {
+      console.error(err);
+      showLoginError(esc(AUTH_ERRORS[err.code] || "Anmeldung fehlgeschlagen.") + `<br><small>Code: ${esc(err.code || err.message)}</small>`);
+    } finally {
+      $("l-submit").disabled = false;
+    }
+  });
+  $("logout").addEventListener("click", () => auth.signOut(a));
+
+  auth.onAuthStateChanged(a, async (user) => {
+    if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+    if (!user) {
+      $("who").hidden = true;
+      $("list-view").hidden = true;
+      $("login-view").hidden = false;
+      return;
+    }
+    // Admin-Berechtigung prüfen
+    let adminDoc = null, adminErr = null;
+    try { adminDoc = await fs.getDoc(fs.doc(db, "admins", user.uid)); }
+    catch (err) { adminErr = err; console.error(err); }
+    if (!adminDoc || !adminDoc.exists()) {
+      const uid = `<br><small>Ihre Nutzer-UID: <code style="user-select:all">${esc(user.uid)}</code></small>`;
+      if (adminErr && adminErr.code === "permission-denied") {
+        showLoginError("Anmeldung ok, aber Firestore verweigert den Zugriff. Bitte prüfen, ob die <b>Regeln</b> aus firestore.rules in Firestore → Regeln eingefügt und <b>veröffentlicht</b> sind." + uid);
+      } else if (adminErr) {
+        showLoginError(`Anmeldung ok, aber die Datenbank ist nicht erreichbar (${esc(adminErr.code || adminErr.message)}). Ist Firestore angelegt?` + uid);
+      } else {
+        showLoginError("Anmeldung ok, aber dieses Konto ist noch nicht als Admin freigeschaltet. In Firestore → Daten die Sammlung <code>admins</code> anlegen, mit einem Dokument, dessen <b>Dokument-ID genau diese UID</b> ist:" + uid);
+      }
+      $("list-view").hidden = true;
+      await auth.signOut(a);
+      return;
+    }
+    $("who-email").textContent = user.email;
+    $("who").hidden = false;
+    $("login-view").hidden = true;
+    $("list-view").hidden = false;
+    subscribe();
+  });
+
+  // ---------- Live-Daten ----------
+  function subscribe() {
+    const since = new Date(); since.setDate(since.getDate() - HISTORY_DAYS);
+    const q = fs.query(
+      fs.collection(db, COLLECTION),
+      fs.where("date", ">=", isoDate(since)),
+      fs.orderBy("date")
+    );
+    initialLoad = true;
+    unsubscribe = fs.onSnapshot(q, (snap) => {
+      if (!initialLoad && snap.docChanges().some((c) => c.type === "added" && !c.doc.metadata.hasPendingWrites)) {
+        notify();
+      }
+      initialLoad = false;
+      all = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+        .sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time));
+      render();
+    }, (err) => {
+      console.error(err);
+      $("list").innerHTML = `<div class="empty">Fehler beim Laden: ${esc(err.message)}</div>`;
+    });
+  }
+
+  function notify() {
+    if ($("sound").checked) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [0, 0.18].forEach((t, i) => {
+          const o = ctx.createOscillator(); const g = ctx.createGain();
+          o.frequency.value = i ? 1046 : 784; o.connect(g); g.connect(ctx.destination);
+          g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+          g.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.3);
+          o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.32);
+        });
+      } catch (_) { /* Ton nicht möglich */ }
+    }
+    if (window.Notification && Notification.permission === "granted" && document.hidden) {
+      new Notification("Neue Reservierung – Quo Vadis");
+    }
+  }
+  $("sound").addEventListener("change", () => {
+    if ($("sound").checked && window.Notification && Notification.permission === "default") Notification.requestPermission();
+  });
+
+  // ---------- Filter ----------
+  document.querySelectorAll(".filters button").forEach((b) => b.addEventListener("click", () => {
+    filter = b.dataset.f;
+    document.querySelectorAll(".filters button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  }));
+
+  function render() {
+    const today = isoDate(new Date());
+    const newCount = all.filter((r) => r.status === "neu" && r.date >= today).length;
+    $("c-neu").textContent = newCount;
+    $("c-neu").style.display = newCount ? "" : "none";
+    document.title = (newCount ? `(${newCount}) ` : "") + baseTitle;
+
+    let list = all;
+    if (filter === "neu") list = all.filter((r) => r.status === "neu" && r.date >= today);
+    if (filter === "heute") list = all.filter((r) => r.date === today);
+    if (filter === "kommend") list = all.filter((r) => r.date >= today);
+    if (filter === "vergangen") list = all.filter((r) => r.date < today).reverse();
+
+    const todays = all.filter((r) => r.date === today && r.status !== "abgelehnt");
+    $("stats").innerHTML = `<span>Heute: <strong>${todays.length}</strong> Reservierungen · <strong>${todays.reduce((s, r) => s + (r.guests || 0), 0)}</strong> Gäste</span>`;
+
+    if (filter === "bestaetigt") { renderConfirmed(today); return; }
+
+    if (!list.length) {
+      $("list").innerHTML = `<div class="empty">Keine Reservierungen ${filter === "heute" ? "für heute" : "in dieser Ansicht"}.</div>`;
+      return;
+    }
+
+    const byDay = {};
+    list.forEach((r) => (byDay[r.date] ||= []).push(r));
+    $("list").innerHTML = Object.entries(byDay).map(([date, items]) => {
+      const label = new Date(date + "T12:00:00").toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      const guests = items.filter((r) => r.status !== "abgelehnt").reduce((s, r) => s + (r.guests || 0), 0);
+      return `<h2 class="day">${date === today ? "Heute – " : ""}${label}<small>${items.length} Res. · ${guests} Gäste</small></h2>` +
+        items.map((r) => card(r)).join("");
+    }).join("");
+  }
+
+  // ---------- Gast benachrichtigen (SMS / E-Mail mit fertigem Text) ----------
+  const RESTAURANT_PHONE = "0931 460 53 30";
+  function messageText(r, st) {
+    const d = new Date(r.date + "T12:00:00").toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
+    const pers = `${r.guests} ${r.guests > 1 ? "Personen" : "Person"}`;
+    if (st === "bestaetigt") {
+      return `Hallo ${r.name},\n\nIhre Reservierung im Quo Vadis am ${d} um ${r.time} Uhr für ${pers} ist bestätigt. Wir freuen uns auf Ihren Besuch!\n\nIhr Quo Vadis\nDomstraße 24, Würzburg\nTel. ${RESTAURANT_PHONE}`;
+    }
+    return `Hallo ${r.name},\n\nleider können wir Ihre Reservierung am ${d} um ${r.time} Uhr für ${pers} nicht bestätigen – wir sind zu dieser Zeit leider ausgebucht. Gerne ein anderes Mal oder zu einer anderen Uhrzeit, rufen Sie uns einfach an.\n\nIhr Quo Vadis\nTel. ${RESTAURANT_PHONE}`;
+  }
+  const UA = navigator.userAgent || "";
+  const IS_IOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const IS_MOBILE = IS_IOS || /Android/i.test(UA);
+  // iPhone erwartet "sms:NUMMER&body=", Android "sms:NUMMER?body=".
+  function smsLink(num, text) {
+    return IS_IOS ? `sms:${esc(num)}&body=${text}` : `sms:${esc(num)}?body=${text}`;
+  }
+  function mailLink(r, st) {
+    const subject = st === "bestaetigt" ? "Ihre Reservierung im Quo Vadis ist bestätigt" : "Ihre Reservierung im Quo Vadis";
+    return `mailto:${esc(r.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(messageText(r, st))}`;
+  }
+  function sendButtons(r, st) {
+    const text = encodeURIComponent(messageText(r, st));
+    const sms = String(r.phone).replace(/[^\d+]/g, "");
+    return `      <a class="act sms" href="${smsLink(sms, text)}">SMS</a>
+      ${r.email ? `<a class="act mail" href="${mailLink(r, st)}">E-Mail</a>` : ""}
+      <button type="button" class="act copy" data-copy="${esc(messageText(r, st))}">📋 Text kopieren</button>`;
+  }
+  function messageButtons(r, st) {
+    if (st !== "bestaetigt" && st !== "abgelehnt") return "";
+    const label = st === "bestaetigt" ? "Bestätigung senden" : "Absage senden";
+    return `<div class="notify"><span>${label}:</span>${sendButtons(r, st)}</div>`;
+  }
+  // Fenster, das sich direkt nach Bestätigen/Absagen öffnet
+  function openSheet(r, st) {
+    $("sheet-title").textContent = st === "bestaetigt" ? "Bestätigung senden" : "Absage senden";
+    $("sheet-sub").textContent = [r.name, r.phone, r.email].filter(Boolean).join(" · ");
+    $("sheet-msg").textContent = messageText(r, st);
+    $("sheet-btns").innerHTML = sendButtons(r, st);
+    $("sheet").hidden = false;
+  }
+  $("sheet-close").addEventListener("click", () => { $("sheet").hidden = true; });
+
+  // ---------- Alle Reservierungen löschen ----------
+  $("delete-all").addEventListener("click", async () => {
+    const btn = $("delete-all");
+    const label = btn.textContent;
+    btn.disabled = true;
+    try {
+      const snap = await fs.getDocs(fs.collection(db, COLLECTION));
+      const total = snap.size;
+      if (!total) { alert("Es gibt keine Reservierungen zum Löschen."); return; }
+      if (!confirm(`Wirklich ALLE ${total} Reservierungen endgültig löschen?\n\nDas kann nicht rückgängig gemacht werden.`)) return;
+      const word = prompt('Zur Sicherheit bitte das Wort LÖSCHEN eintippen:');
+      if ((word || "").trim().toUpperCase() !== "LÖSCHEN") { alert("Abgebrochen – es wurde nichts gelöscht."); return; }
+      let done = 0;
+      const docs = snap.docs;
+      for (let i = 0; i < docs.length; i += 400) {
+        const batch = fs.writeBatch(db);
+        docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+        await batch.commit();
+        done = Math.min(i + 400, docs.length);
+        btn.textContent = `Lösche … ${done}/${total}`;
+      }
+      alert(`Fertig: ${done} Reservierungen wurden gelöscht.`);
+    } catch (err) {
+      alert("Löschen fehlgeschlagen: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+  });
+  $("sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") $("sheet").hidden = true; });
+  $("sheet-btns").addEventListener("click", (e) => { if (e.target.closest("button[data-copy]")) copyText(e.target.closest("button[data-copy]")); });
+
+  // ---------- Bestätigte Reservierungen nach Gruppengröße ----------
+  const GROUPS = [
+    { key: "1-4", label: "1–4 Personen", test: (g) => g >= 1 && g <= 4 },
+    { key: "5-7", label: "5–7 Personen", test: (g) => g >= 5 && g <= 7 },
+    { key: "8-plus", label: "8+ Personen", test: (g) => g >= 8 }
+  ];
+  function confirmedGroup(key) {
+    const today = isoDate(new Date());
+    const grp = GROUPS.find((x) => x.key === key);
+    return all.filter((r) => r.status === "bestaetigt" && r.date >= today && grp.test(Number(r.guests) || 0));
+  }
+  function renderConfirmed(today) {
+    $("list").innerHTML = GROUPS.map((grp) => {
+      const items = confirmedGroup(grp.key);
+      const guests = items.reduce((sum, r) => sum + (Number(r.guests) || 0), 0);
+      return `<div class="group">
+        <div class="group-head">
+          <h2 class="day">${grp.label}<small>${items.length} Res. · ${guests} Gäste</small></h2>
+          ${items.length ? `<button type="button" class="act pdf" data-pdf="${grp.key}">⬇ PDF herunterladen</button>` : ""}
+        </div>
+        ${items.length ? items.map((r) => card(r, true)).join("") : `<div class="empty">Keine bestätigten Reservierungen ab heute.</div>`}
+      </div>`;
+    }).join("");
+  }
+
+  // ---------- PDF (minimalistisch, eine Datei pro Gruppe) ----------
+  const PDF_LIBS = [
+    "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"
+  ];
+  let pdfReady = null;
+  function loadPdfLibs() {
+    if (!pdfReady) {
+      pdfReady = PDF_LIBS.reduce((p, src) => p.then(() => new Promise((res, rej) => {
+        const sc = document.createElement("script");
+        sc.src = src; sc.onload = res; sc.onerror = () => rej(new Error("PDF-Bibliothek konnte nicht geladen werden"));
+        document.head.appendChild(sc);
+      })), Promise.resolve()).catch((e) => { pdfReady = null; throw e; });
+    }
+    return pdfReady;
+  }
+  async function downloadPdf(key, btn) {
+    const grp = GROUPS.find((x) => x.key === key);
+    const items = confirmedGroup(key);
+    const old = btn.textContent;
+    btn.disabled = true; btn.textContent = "PDF wird erstellt …";
+    try {
+      await loadPdfLibs();
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+      const now = new Date();
+      const guests = items.reduce((sum, r) => sum + (Number(r.guests) || 0), 0);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(16);
+      doc.text("Quo Vadis – Bestätigte Reservierungen", 14, 18);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(110);
+      doc.text(`${grp.label}  ·  ab ${now.toLocaleDateString("de-DE")}  ·  ${items.length} ${items.length === 1 ? "Reservierung" : "Reservierungen"}, ${guests} Gäste`, 14, 25);
+      doc.autoTable({
+        startY: 31,
+        head: [["Datum", "Uhrzeit", "Name", "Pers.", "Telefon", "Sonstiges"]],
+        body: items.map((r) => [
+          (() => { const d = new Date(r.date + "T12:00:00"); return d.toLocaleDateString("de-DE", { weekday: "short" }).replace(/\.?,?$/, "") + " " + d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }); })(),
+          r.time, r.name, String(r.guests), r.phone, [r.notes, r.staffNote].filter(Boolean).join(" · ")
+        ]),
+        theme: "plain",
+        styles: { font: "helvetica", fontSize: 9.5, textColor: 20, cellPadding: { top: 2.4, bottom: 2.4, left: 2, right: 2 }, lineColor: 220, lineWidth: { bottom: 0.2 } },
+        headStyles: { fontStyle: "bold", textColor: 0, lineColor: 0, lineWidth: { bottom: 0.4 } },
+        columnStyles: { 0: { cellWidth: 31 }, 1: { cellWidth: 15 }, 3: { cellWidth: 12, halign: "center" }, 4: { cellWidth: 32 } },
+        margin: { left: 14, right: 14 },
+        didDrawPage: () => {
+          doc.setFontSize(8); doc.setTextColor(150);
+          doc.text(`Erstellt am ${now.toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}`, 14, 290);
+          doc.text(`Seite ${doc.internal.getNumberOfPages()}`, 196, 290, { align: "right" });
+        }
+      });
+      doc.save(`Quo-Vadis_Reservierungen_${key}_${isoDate(now)}.pdf`);
+    } catch (err) {
+      alert("PDF konnte nicht erstellt werden: " + err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = old;
+    }
+  }
+
+  function card(r, showDate) {
+    const created = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "";
+    const st = r.status || "neu";
+    return `
+      <article class="res st-${st}" data-id="${esc(r.id)}">
+        <div>${showDate ? `<div class="guests" style="margin:0 0 4px">${new Date(r.date + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" })}</div>` : ""}<div class="time">${esc(r.time)}</div><div class="guests">${r.guests} ${r.guests > 1 ? "Pers." : "Person"}</div></div>
+        <div>
+          <div class="name">${esc(r.name)}<span class="badge ${st}">${STATUS_LABEL[st] || esc(st)}</span></div>
+          <div class="contact">
+            <a href="tel:${esc(r.phone.replace(/[^\d+]/g, ""))}">📞 ${esc(r.phone)}</a>
+            ${r.email ? `<a href="mailto:${esc(r.email)}?subject=${encodeURIComponent("Ihre Reservierung im Quo Vadis")}">✉️ ${esc(r.email)}</a>` : ""}
+          </div>
+          ${r.notes ? `<div class="notes">💬 ${esc(r.notes)}</div>` : ""}
+          ${messageButtons(r, st)}
+          <input class="staff-note" data-act="note" placeholder="Interne Notiz (z. B. Tisch 5) …" value="${esc(r.staffNote || "")}">
+          <div class="meta">Eingegangen: ${esc(created)}</div>
+        </div>
+        <div class="actions">
+          ${st !== "bestaetigt" ? `<button class="act ok" data-act="bestaetigt">✓ Bestätigen</button>` : ""}
+          ${st !== "abgelehnt" ? `<button class="act no" data-act="abgelehnt">✕ Absagen</button>` : ""}
+          ${st !== "neu" ? `<button class="act" data-act="neu">Zurück auf „Neu“</button>` : ""}
+          <button class="act del" data-act="delete">Löschen</button>
+        </div>
+      </article>`;
+  }
+
+  // ---------- Aktionen ----------
+  $("list").addEventListener("click", async (e) => {
+    const pdfBtn = e.target.closest("button[data-pdf]");
+    if (pdfBtn) { downloadPdf(pdfBtn.dataset.pdf, pdfBtn); return; }
+    const copyBtn = e.target.closest("button[data-copy]");
+    if (copyBtn) { copyText(copyBtn); return; }
+    const btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    await handleAction(btn);
+  });
+
+  async function copyText(copyBtn) {
+    {
+      const txt = copyBtn.dataset.copy;
+      let ok = false;
+      try { await navigator.clipboard.writeText(txt); ok = true; } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = txt; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+        try { ok = document.execCommand("copy"); } catch (_) {}
+        ta.remove();
+      }
+      copyBtn.textContent = ok ? "✓ Kopiert – jetzt in SMS/E-Mail einfügen" : "Kopieren nicht möglich";
+      setTimeout(() => { copyBtn.textContent = "📋 Text kopieren"; }, 3000);
+    }
+  }
+
+  async function handleAction(btn) {
+    const id = btn.closest(".res").dataset.id;
+    const ref = fs.doc(db, COLLECTION, id);
+    const act = btn.dataset.act;
+    btn.disabled = true;
+    try {
+      if (act === "delete") {
+        if (!confirm("Reservierung endgültig löschen?")) { btn.disabled = false; return; }
+        await fs.deleteDoc(ref);
+      } else {
+        const r = all.find((x) => x.id === id);
+        await fs.updateDoc(ref, { status: act, updatedAt: fs.serverTimestamp() });
+        if (r && (act === "bestaetigt" || act === "abgelehnt")) openSheet(r, act);
+      }
+    } catch (err) {
+      alert("Aktion fehlgeschlagen: " + err.message);
+      btn.disabled = false;
+    }
+  }
+
+  $("list").addEventListener("change", async (e) => {
+    if (e.target.dataset.act !== "note") return;
+    const id = e.target.closest(".res").dataset.id;
+    try {
+      await fs.updateDoc(fs.doc(db, COLLECTION, id), { staffNote: e.target.value.slice(0, 300) });
+    } catch (err) {
+      alert("Notiz konnte nicht gespeichert werden: " + err.message);
+    }
+  });
+}
+
+</script>
+</body>
+</html>
